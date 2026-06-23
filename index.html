@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sociogram — Social Media App</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --text:#0f172a; --muted:#64748b;
+    --border:#e2e8f0; --brand:#6366f1; --brand2:#ec4899; --like:#ef4444;
+  }
+  .dark{
+    --bg:#0b1020; --card:#131a2e; --text:#e2e8f0; --muted:#94a3b8;
+    --border:#1f2a44; --brand:#818cf8; --brand2:#f472b6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
+  a{color:var(--brand);text-decoration:none}
+  button{cursor:pointer;font-family:inherit}
+  .nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:14px;z-index:50}
+  .logo{font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;color:transparent;cursor:pointer}
+  .nav input{flex:1;max-width:380px;padding:8px 12px;border:1px solid var(--border);border-radius:20px;background:var(--bg);color:var(--text);outline:none}
+  .nav-btn{background:transparent;border:none;color:var(--text);padding:6px 10px;border-radius:8px;font-size:14px;position:relative}
+  .nav-btn:hover{background:var(--bg)}
+  .badge{position:absolute;top:0;right:0;background:var(--like);color:#fff;font-size:10px;border-radius:10px;padding:1px 5px}
+  .container{max-width:960px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:1fr 280px;gap:20px}
+  @media(max-width:768px){.container{grid-template-columns:1fr}.side{display:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;overflow:hidden;flex-shrink:0}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .avatar.lg{width:96px;height:96px;font-size:32px;border:4px solid var(--card)}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{display:flex;justify-content:space-between;align-items:center}
+  textarea,input.field{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit;resize:vertical;outline:none}
+  textarea:focus,input.field:focus{border-color:var(--brand)}
+  .btn{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600}
+  .btn:disabled{opacity:.5}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .post-img{max-width:100%;border-radius:10px;margin-top:10px;max-height:500px;object-fit:cover}
+  .actions{display:flex;gap:18px;margin-top:12px;color:var(--muted);font-size:14px}
+  .actions button{background:none;border:none;color:var(--muted);display:flex;align-items:center;gap:5px;font-size:14px}
+  .actions button.liked{color:var(--like)}
+  .small{font-size:12px;color:var(--muted)}
+  .user-name{font-weight:600;cursor:pointer}
+  .user-name:hover{text-decoration:underline}
+  .cover{height:160px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));margin-bottom:-50px;overflow:hidden}
+  .cover img{width:100%;height:100%;object-fit:cover}
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:16px}
+  .tabs button{background:none;border:none;padding:10px 16px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent}
+  .tabs button.active{color:var(--brand);border-color:var(--brand)}
+  .auth{max-width:380px;margin:80px auto;padding:30px}
+  .auth h1{text-align:center;margin:0 0 6px;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;color:transparent}
+  .auth p{text-align:center;color:var(--muted);margin-top:0}
+  .auth .field{margin-bottom:10px}
+  .hashtag{color:var(--brand);cursor:pointer}
+  .comment{padding:8px 0;border-top:1px solid var(--border);display:flex;gap:8px}
+  .comment:first-child{border-top:none}
+  .trend{padding:8px 0;cursor:pointer;border-bottom:1px solid var(--border)}
+  .trend:last-child{border-bottom:none}
+  .suggest{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .suggest .grow{flex:1;min-width:0}
+  .suggest .grow div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--card);padding:10px 16px;border-radius:8px;z-index:100;animation:fadein .2s}
+  @keyframes fadein{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1}}
+  .file-label{display:inline-block;padding:6px 12px;border:1px dashed var(--border);border-radius:8px;color:var(--muted);font-size:13px;cursor:pointer}
+  .file-label input{display:none}
+  .notif{padding:12px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;cursor:pointer}
+  .notif.unread{background:var(--bg)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ STORAGE / STATE ============ */
+const DB_KEY='sociogram_db_v1';
+const SESSION_KEY='sociogram_session_v1';
+const THEME_KEY='sociogram_theme';
+
+const seed = () => ({
+  users:[
+    {id:'u1',username:'alice',name:'Alice Johnson',email:'alice@demo.com',password:'demo1234',bio:'Designer & coffee lover ☕',avatar:'',cover:'',followers:['u2'],following:['u2','u3']},
+    {id:'u2',username:'bob',name:'Bob Smith',email:'bob@demo.com',password:'demo1234',bio:'Full-stack dev 🚀',avatar:'',cover:'',followers:['u1','u3'],following:['u1']},
+    {id:'u3',username:'carol',name:'Carol Davis',email:'carol@demo.com',password:'demo1234',bio:'Photographer 📸 #travel',avatar:'',cover:'',followers:['u1'],following:['u2']},
+  ],
+  posts:[
+    {id:'p1',authorId:'u2',content:'Hello world! Just shipped a new project 🚀 #coding #webdev',image:'',likes:['u1','u3'],createdAt:Date.now()-3600000},
+    {id:'p2',authorId:'u3',content:'Sunset vibes 🌅 #travel #photography',image:'',likes:['u1'],createdAt:Date.now()-7200000},
+    {id:'p3',authorId:'u1',content:'Working on a new design system. Feedback welcome! #design',image:'',likes:[],createdAt:Date.now()-10800000},
+  ],
+  comments:[
+    {id:'c1',postId:'p1',authorId:'u1',content:'Congrats! 🎉',createdAt:Date.now()-1800000},
+  ],
+  notifications:[],
+});
+
+let db = JSON.parse(localStorage.getItem(DB_KEY)||'null') || seed();
+let session = JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+let route = {name:'feed',param:null};
+const saveDB = () => localStorage.setItem(DB_KEY,JSON.stringify(db));
+const saveSession = () => localStorage.setItem(SESSION_KEY,JSON.stringify(session));
+
+if(localStorage.getItem(THEME_KEY)==='dark') document.body.classList.add('dark');
+
+/* ============ HELPERS ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const me=()=>db.users.find(u=>u.id===session?.userId);
+const userById=id=>db.users.find(u=>u.id===id);
+const userByName=n=>db.users.find(u=>u.username===n);
+const escape=s=>(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d'};
+const linkify=t=>escape(t).replace(/#(\w+)/g,'<span class="hashtag" onclick="go(\'hashtag\',\'$1\')">#$1</span>').replace(/@(\w+)/g,'<span class="hashtag" onclick="go(\'profile\',\'$1\')">@$1</span>');
+const extractTags=(t,re)=>[...new Set([...(t.matchAll(re))].map(m=>m[1].toLowerCase()))];
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
+const initials=n=>(n||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const avatar=(u,cls='')=>`<div class="avatar ${cls}" onclick="event.stopPropagation();go('profile','${u.username}')">${u.avatar?`<img src="${u.avatar}">`:initials(u.name)}</div>`;
+const fileToDataUrl=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+const go=(name,param)=>{route={name,param};render()};
+const notify=(userId,fromId,type,postId)=>{if(userId===fromId)return;db.notifications.unshift({id:uid(),userId,fromId,type,postId,read:false,createdAt:Date.now()});saveDB()};
+
+window.go=go;
+
+/* ============ RENDER ============ */
+function render(){
+  const root=$('#app');
+  if(!session){root.innerHTML=renderAuth();return bindAuth()}
+  root.innerHTML=renderNav()+renderRoute();
+  bindNav();bindRoute();
+}
+
+function renderNav(){
+  const u=me();
+  const unread=db.notifications.filter(n=>n.userId===u.id&&!n.read).length;
+  return `
+  <div class="nav">
+    <div class="logo" onclick="go('feed')">Sociogram</div>
+    <input id="globalSearch" placeholder="Search users, posts, #hashtags..." />
+    <button class="nav-btn" onclick="go('feed')">Home</button>
+    <button class="nav-btn" onclick="go('explore')">Explore</button>
+    <button class="nav-btn" onclick="go('notifications')">🔔${unread?`<span class="badge">${unread}</span>`:''}</button>
+    <button class="nav-btn" onclick="toggleTheme()">${document.body.classList.contains('dark')?'☀️':'🌙'}</button>
+    <button class="nav-btn" onclick="go('profile','${u.username}')">${avatar(u)}</button>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+  </div>`;
+}
+
+function renderRoute(){
+  const inner=({feed:renderFeed,explore:renderExplore,profile:renderProfile,post:renderPost,hashtag:renderHashtag,notifications:renderNotifications,search:renderSearch,settings:renderSettings})[route.name]();
+  return `<div class="container"><div>${inner}</div><div class="side">${renderSide()}</div></div>`;
+}
+
+function renderSide(){
+  const u=me();
+  const sug=db.users.filter(x=>x.id!==u.id&&!u.following.includes(x.id)).slice(0,3);
+  const tags={};db.posts.forEach(p=>extractTags(p.content,/#(\w+)/g).forEach(t=>tags[t]=(tags[t]||0)+1));
+  const trending=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return `
+  <div class="card"><h3 style="margin:0 0 10px">Trending</h3>
+    ${trending.length?trending.map(([t,c])=>`<div class="trend" onclick="go('hashtag','${t}')"><div style="font-weight:600">#${t}</div><div class="small">${c} post${c>1?'s':''}</div></div>`).join(''):'<div class="small">No hashtags yet</div>'}
+  </div>
+  <div class="card"><h3 style="margin:0 0 10px">Who to follow</h3>
+    ${sug.length?sug.map(s=>`<div class="suggest">${avatar(s)}<div class="grow"><div class="user-name" onclick="go('profile','${s.username}')">${escape(s.name)}</div><div class="small">@${s.username}</div></div><button class="btn" style="padding:4px 10px;font-size:12px" onclick="toggleFollow('${s.id}')">Follow</button></div>`).join(''):'<div class="small">No suggestions</div>'}
+  </div>`;
+}
+
+/* ============ AUTH ============ */
+function renderAuth(){
+  const isLogin=route.name!=='register';
+  return `<div class="card auth">
+    <h1>Sociogram</h1><p>Connect & share with the world</p>
+    <form id="authForm">
+      ${!isLogin?`<input class="field" name="name" placeholder="Full name" required>
+      <input class="field" name="username" placeholder="Username" required pattern="[a-zA-Z0-9_]{3,20}">`:''}
+      <input class="field" name="email" type="email" placeholder="Email" required>
+      <input class="field" name="password" type="password" placeholder="Password (min 6)" required minlength="6">
+      <button class="btn" style="width:100%;margin-top:6px">${isLogin?'Sign in':'Create account'}</button>
+    </form>
+    <p style="text-align:center;margin-top:14px">${isLogin?`No account? <a onclick="go('register')">Sign up</a> · Try <b>alice@demo.com / demo1234</b>`:`Have an account? <a onclick="go('login')">Sign in</a>`}</p>
+  </div>`;
+}
+function bindAuth(){
+  $('#authForm').onsubmit=e=>{
+    e.preventDefault();
+    const f=Object.fromEntries(new FormData(e.target));
+    if(route.name==='register'){
+      if(db.users.some(u=>u.email===f.email))return toast('Email already used');
+      if(db.users.some(u=>u.username===f.username))return toast('Username taken');
+      const u={id:uid(),username:f.username,name:f.name,email:f.email,password:f.password,bio:'',avatar:'',cover:'',followers:[],following:[]};
+      db.users.push(u);saveDB();session={userId:u.id};saveSession();go('feed');
+    }else{
+      const u=db.users.find(u=>u.email===f.email&&u.password===f.password);
+      if(!u)return toast('Invalid credentials');
+      session={userId:u.id};saveSession();go('feed');
+    }
+  };
+}
+window.logout=()=>{session=null;localStorage.removeItem(SESSION_KEY);route={name:'feed'};render()};
+window.toggleTheme=()=>{document.body.classList.toggle('dark');localStorage.setItem(THEME_KEY,document.body.classList.contains('dark')?'dark':'light');render()};
+
+/* ============ FEED ============ */
+function renderFeed(){
+  const u=me();
+  const ids=[u.id,...u.following];
+  const posts=db.posts.filter(p=>ids.includes(p.authorId)).sort((a,b)=>b.createdAt-a.createdAt);
+  return renderComposer()+(posts.length?posts.map(renderPostCard).join(''):'<div class="card empty">Your feed is empty. Follow people from Explore!</div>');
+}
+function renderComposer(){
+  return `<div class="card"><div class="row" style="align-items:flex-start">${avatar(me())}
+    <div style="flex:1"><textarea id="newPost" placeholder="What's happening? Use #tags and @mentions" rows="2"></textarea>
+    <img id="newPostPreview" class="post-img" style="display:none">
+    <div class="between" style="margin-top:8px">
+      <label class="file-label">📷 Photo<input type="file" accept="image/*" id="newPostImage"></label>
+      <button class="btn" onclick="createPost()">Post</button>
+    </div></div></div></div>`;
+}
+function renderPostCard(p){
+  const a=userById(p.authorId);if(!a)return'';
+  const cs=db.comments.filter(c=>c.postId===p.id);
+  const liked=p.likes.includes(me().id);
+  return `<div class="card">
+    <div class="row">${avatar(a)}<div><div class="user-name" onclick="go('profile','${a.username}')">${escape(a.name)}</div><div class="small">@${a.username} · ${ago(p.createdAt)}</div></div>
+    ${a.id===me().id?`<div style="margin-left:auto"><button class="nav-btn" onclick="deletePost('${p.id}')">🗑</button></div>`:''}</div>
+    <div style="margin-top:10px;white-space:pre-wrap">${linkify(p.content)}</div>
+    ${p.image?`<img class="post-img" src="${p.image}">`:''}
+    <div class="actions">
+      <button class="${liked?'liked':''}" onclick="toggleLike('${p.id}')">${liked?'❤️':'🤍'} ${p.likes.length}</button>
+      <button onclick="go('post','${p.id}')">💬 ${cs.length}</button>
+    </div>
+    ${route.name==='post'?renderComments(p.id):''}
+  </div>`;
+}
+function renderComments(postId){
+  const cs=db.comments.filter(c=>c.postId===postId).sort((a,b)=>a.createdAt-b.createdAt);
+  return `<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
+    <div class="row" style="margin-bottom:10px">${avatar(me())}<input class="field" id="cmt_${postId}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')addComment('${postId}')"></div>
+    ${cs.map(c=>{const a=userById(c.authorId);return `<div class="comment">${avatar(a)}<div style="flex:1"><b>${escape(a.name)}</b> <span class="small">${ago(c.createdAt)}</span><div>${linkify(c.content)}</div></div>${c.authorId===me().id?`<button class="nav-btn" onclick="deleteComment('${c.id}')">🗑</button>`:''}</div>`}).join('')}
+  </div>`;
+}
+
+window.createPost=async()=>{
+  const ta=$('#newPost'),img=$('#newPostPreview');
+  const content=ta.value.trim();if(!content&&!img.src)return toast('Write something');
+  const p={id:uid(),authorId:me().id,content,image:img.src&&img.style.display!=='none'?img.src:'',likes:[],createdAt:Date.now()};
+  db.posts.unshift(p);
+  extractTags(content,/@(\w+)/g).forEach(u=>{const x=userByName(u);if(x)notify(x.id,me().id,'mention',p.id)});
+  saveDB();render();
+};
+window.deletePost=id=>{if(!confirm('Delete post?'))return;db.posts=db.posts.filter(p=>p.id!==id);db.comments=db.comments.filter(c=>c.postId!==id);saveDB();render()};
+window.toggleLike=id=>{const p=db.posts.find(p=>p.id===id);if(!p)return;const m=me().id;if(p.likes.includes(m))p.likes=p.likes.filter(x=>x!==m);else{p.likes.push(m);notify(p.authorId,m,'like',p.id)}saveDB();render()};
+window.addComment=id=>{const i=$('#cmt_'+id);const v=i.value.trim();if(!v)return;const c={id:uid(),postId:id,authorId:me().id,content:v,createdAt:Date.now()};db.comments.push(c);const p=db.posts.find(p=>p.id===id);if(p)notify(p.authorId,me().id,'comment',id);saveDB();render()};
+window.deleteComment=id=>{db.comments=db.comments.filter(c=>c.id!==id);saveDB();render()};
+window.toggleFollow=id=>{const m=me();if(m.followers.includes(id)||id===m.id)return;if(m.following.includes(id))m.following=m.following.filter(x=>x!==id);else{m.following.push(id);notify(id,m.id,'follow')}const t=userById(id);t.followers=t.followers.includes(m.id)?t.followers.filter(x=>x!==m.id):[...t.followers,m.id];saveDB();render()};
+
+/* ============ EXPLORE / SEARCH / HASHTAG ============ */
+function renderExplore(){
+  const posts=[...db.posts].sort((a,b)=>b.likes.length-a.likes.length);
+  return `<h2>Explore</h2>${posts.map(renderPostCard).join('')||'<div class="card empty">No posts yet</div>'}`;
+}
+function renderHashtag(){
+  const t=route.param;
+  const posts=db.posts.filter(p=>extractTags(p.content,/#(\w+)/g).includes(t)).sort((a,b)=>b.createdAt-a.createdAt);
+  return `<h2>#${escape(t)}</h2>${posts.map(renderPostCard).join('')||'<div class="card empty">No posts</div>'}`;
+}
+function renderSearch(){
+  const q=(route.param||'').toLowerCase();
+  const users=q?db.users.filter(u=>u.username.toLowerCase().includes(q)||u.name.toLowerCase().includes(q)):[];
+  const posts=q?db.posts.filter(p=>p.content.toLowerCase().includes(q)):[];
+  return `<h2>Results for "${escape(q)}"</h2>
+    <div class="card"><h3>People</h3>${users.map(u=>`<div class="suggest">${avatar(u)}<div class="grow"><div class="user-name" onclick="go('profile','${u.username}')">${escape(u.name)}</div><div class="small">@${u.username}</div></div></div>`).join('')||'<div class="small">No users</div>'}</div>
+    <h3>Posts</h3>${posts.map(renderPostCard).join('')||'<div class="card empty">No posts</div>'}`;
+}
+
+/* ============ PROFILE ============ */
+function renderProfile(){
+  const u=userByName(route.param);if(!u)return '<div class="card empty">User not found</div>';
+  const posts=db.posts.filter(p=>p.authorId===u.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const isMe=u.id===me().id;
+  const isFollowing=me().following.includes(u.id);
+  return `<div class="card" style="padding:0;overflow:hidden">
+    <div class="cover">${u.cover?`<img src="${u.cover}">`:''}</div>
+    <div style="padding:16px"><div class="between" style="align-items:flex-end">
+      ${avatar(u,'lg')}
+      <div>${isMe?`<button class="btn-ghost btn" onclick="go('settings')">Edit profile</button>`:`<button class="btn" onclick="toggleFollow('${u.id}')">${isFollowing?'Unfollow':'Follow'}</button>`}</div>
+    </div>
+    <h2 style="margin:10px 0 2px">${escape(u.name)}</h2>
+    <div class="small">@${u.username}</div>
+    <p>${escape(u.bio)||'<span class="small">No bio yet</span>'}</p>
+    <div class="row" style="gap:20px"><b>${u.following.length}</b><span class="small">Following</span><b>${u.followers.length}</b><span class="small">Followers</span><b>${posts.length}</b><span class="small">Posts</span></div>
+    </div></div>
+    <h3>Posts</h3>${posts.map(renderPostCard).join('')||'<div class="card empty">No posts yet</div>'}`;
+}
+
+/* ============ SETTINGS ============ */
+function renderSettings(){
+  const u=me();
+  return `<div class="card"><h2>Edit Profile</h2>
+    <form id="settingsForm">
+      <label class="small">Name</label><input class="field" name="name" value="${escape(u.name)}" required>
+      <label class="small">Username</label><input class="field" name="username" value="${escape(u.username)}" required>
+      <label class="small">Bio</label><textarea name="bio" rows="3">${escape(u.bio)}</textarea>
+      <label class="small" style="display:block;margin-top:10px">Avatar</label>
+      <div class="row">${avatar(u,'lg')}<label class="file-label">Change<input type="file" id="avatarFile" accept="image/*"></label></div>
+      <label class="small" style="display:block;margin-top:10px">Cover</label>
+      <label class="file-label">Change cover<input type="file" id="coverFile" accept="image/*"></label>
+      <div style="margin-top:14px"><button class="btn">Save</button></div>
+    </form></div>`;
+}
+
+/* ============ POST DETAIL ============ */
+function renderPost(){
+  const p=db.posts.find(x=>x.id===route.param);
+  return p?renderPostCard(p):'<div class="card empty">Post not found</div>';
+}
+
+/* ============ NOTIFICATIONS ============ */
+function renderNotifications(){
+  const u=me();
+  const ns=db.notifications.filter(n=>n.userId===u.id).sort((a,b)=>b.createdAt-a.createdAt);
+  setTimeout(()=>{ns.forEach(n=>n.read=true);saveDB()},500);
+  return `<h2>Notifications</h2><div class="card" style="padding:0">${ns.map(n=>{const f=userById(n.fromId);if(!f)return'';const text={like:'liked your post',comment:'commented on your post',follow:'started following you',mention:'mentioned you'}[n.type];return `<div class="notif ${n.read?'':'unread'}" onclick="go('${n.postId?'post':'profile'}','${n.postId||f.username}')">${avatar(f)}<div><b>${escape(f.name)}</b> ${text}<div class="small">${ago(n.createdAt)}</div></div></div>`}).join('')||'<div class="empty">No notifications</div>'}</div>`;
+}
+
+/* ============ BINDINGS ============ */
+function bindNav(){
+  const s=$('#globalSearch');
+  s.onkeydown=e=>{if(e.key==='Enter'){go('search',s.value.trim())}};
+}
+function bindRoute(){
+  const fi=$('#newPostImage');
+  if(fi)fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await fileToDataUrl(f);const p=$('#newPostPreview');p.src=d;p.style.display='block'};
+  const sf=$('#settingsForm');
+  if(sf)sf.onsubmit=async e=>{
+    e.preventDefault();const u=me();const f=Object.fromEntries(new FormData(e.target));
+    if(db.users.some(x=>x.username===f.username&&x.id!==u.id))return toast('Username taken');
+    Object.assign(u,f);
+    const av=$('#avatarFile').files[0];if(av)u.avatar=await fileToDataUrl(av);
+    const cv=$('#coverFile').files[0];if(cv)u.cover=await fileToDataUrl(cv);
+    saveDB();toast('Saved');go('profile',u.username);
+  };
+}
+
+render();
+</script>
+</body>
+</html>
